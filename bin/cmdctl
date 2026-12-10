@@ -81,17 +81,13 @@ cmd_accounts() {
       fi
       local current_name
       current_name=$(health_get_current)
-      printf '%-25s  %-16s  %-12s  %s\n' "NAME" "KEY" "ADDED" "CURRENT"
-      printf '%-25s  %-16s  %-12s  %s\n' "----" "---" "-----" "-------"
-      while IFS= read -r line; do
-        local name key added
-        name=$(echo "$line" | cut -f1)
-        key=$(echo "$line" | cut -f2)
-        added=$(echo "$line" | cut -f3)
+      printf '%-25s  %-20s  %s\n' "NAME" "ADDED" "CURRENT"
+      printf '%-25s  %-20s  %s\n' "----" "-----" "-------"
+      while IFS=$'\t' read -r name added; do
         local cur=""
         [[ "$name" == "$current_name" ]] && cur="*"
-        printf '%-25s  %-16s  %-12s  %s\n' "$name" "$key" "$added" "$cur"
-      done < <(jq -r '.accounts[] | "\(.name)\t\(.apiKey[0:12])…\t\(.addedAt // "-")"' "$ACCOUNTS_FILE")
+        printf '%-25s  %-20s  %s\n' "$name" "$added" "$cur"
+      done < <(jq -r '.accounts[] | "\(.name)\t\(.addedAt // "-")"' "$ACCOUNTS_FILE")
       ;;
     add)    accounts_add "$@" ;;
     rm)     accounts_rm "$@" ;;

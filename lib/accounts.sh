@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Account registry management
 
-# List all accounts
+# List all accounts (names only — never key material)
 accounts_list() {
-  jq -r '.accounts[]? | "\(.name)\t\(.apiKey[0:12])…\t\(.addedAt // "?")"' "$ACCOUNTS_FILE"
+  jq -r '.accounts[]? | "\(.name)\t\(.addedAt // "?")"' "$ACCOUNTS_FILE"
 }
 
 # Add account (from current auth.json or manual args)
@@ -84,16 +84,17 @@ accounts_rename() {
   echo "[cmdctl] Renamed: $old → $new"
 }
 
-# Show account details (by name, or current)
+# Show account details (by name, or current). The API key is always redacted.
 accounts_show() {
   local name="${1:-}"
+  local redact='.apiKey = (if (.apiKey // "") == "" then "" else "••••••" end)'
   if [[ -n "$name" ]]; then
-    jq --arg n "$name" '.accounts[] | select(.name == $n)' "$ACCOUNTS_FILE"
+    jq --arg n "$name" ".accounts[] | select(.name == \$n) | $redact" "$ACCOUNTS_FILE"
   else
     local cur
     cur=$(jq -r '.current // empty' "$STATE_FILE")
     if [[ -n "$cur" ]]; then
-      jq --arg n "$cur" '.accounts[] | select(.name == $n)' "$ACCOUNTS_FILE"
+      jq --arg n "$cur" ".accounts[] | select(.name == \$n) | $redact" "$ACCOUNTS_FILE"
     else
       echo "cmdctl: no current account set. Use 'cmdctl use <name>'." >&2; return 1
     fi
@@ -116,13 +117,13 @@ accounts_count() {
   jq '.accounts | length' "$ACCOUNTS_FILE"
 }
 
-# Mask a key for display
+# Mask a key for display — never exposes any key characters.
 accounts_mask_key() {
   local key="$1"
-  if [[ ${#key} -gt 12 ]]; then
-    printf '%s…%s' "${key:0:8}" "${key: -4}"
+  if [[ -n "$key" ]]; then
+    printf '••••••'
   else
-    printf '…'
+    printf ''
   fi
 }
 

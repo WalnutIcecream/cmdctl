@@ -106,9 +106,16 @@ probe_accounts() {
     wait "$pid" 2>/dev/null || true
   done
 
-  local i=0
+  local i=0 name probe
   for name in "${names[@]}"; do
-    printf '%s\t%s\n' "$name" "$(cat "$tmpdir/$i" 2>/dev/null)"
+    probe=$(cat "$tmpdir/$i" 2>/dev/null)
+    # Callers read this output line-by-line as TSV, so the probe JSON must be
+    # compact (single line). Pretty-printed JSON would break every parser.
+    if [[ -n "$probe" ]]; then
+      probe=$(printf '%s' "$probe" | jq -c '.' 2>/dev/null || echo '')
+    fi
+    [[ -z "$probe" ]] && probe='{"error":"UNKNOWN"}'
+    printf '%s\t%s\n' "$name" "$probe"
     i=$((i + 1))
   done
   rm -rf "$tmpdir"

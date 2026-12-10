@@ -83,7 +83,7 @@ From here on, just type `cmd` like always. cmdctl silently picks the healthiest 
 
 | Command | What it does |
 |---------|-------------|
-| `cmdctl accounts ls` | List every saved account (masked keys, obviously) |
+| `cmdctl accounts ls` | List every saved account (names + added date; keys are never shown) |
 | `cmdctl accounts add [NAME]` | Capture the currently logged-in account |
 | `cmdctl accounts rm NAME` | Yeet an account from the registry |
 | `cmdctl accounts rename OLD NEW` | Give an account a better name |
